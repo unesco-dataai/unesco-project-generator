@@ -4,7 +4,12 @@ A simple, user-friendly tool for creating project agreements between UNESCO sect
 
 ## 🎯 Purpose
 
-This tool streamlines the process of creating project proposals for innovative AI and data projects that require funding beyond UNESCO's regular IT budget. It helps sectors:
+This tool streamlines the process of creating project agreements with DBS. A dropdown at the top of the page lets you choose the project type:
+
+- **Standard project**: proposals for innovative AI and data projects that require funding beyond UNESCO's regular IT budget.
+- **Open Learning project**: annual platform access agreements for the UNESCO OpenLearning platform (openlearning.unesco.org).
+
+It helps sectors:
 
 - Generate professional project agreements quickly
 - Understand budget requirements clearly
