@@ -51,3 +51,42 @@ test('generating the proposal subtracts regular support per section', () => {
   expect(screen.getByText('$1,000')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /edit information/i })).toBeInTheDocument();
 });
+
+test('project type dropdown defaults to Standard and switches to Open Learning', () => {
+  render(<App />);
+  const dropdown = screen.getByLabelText('Project type:');
+  expect(dropdown).toHaveValue('standard');
+  expect(screen.getByText('UNESCO - Project Proposal Generator')).toBeInTheDocument();
+
+  fireEvent.change(dropdown, { target: { value: 'openLearning' } });
+  expect(screen.getByText('Open Learning Project Agreement')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /generate project agreement/i })).toBeDisabled();
+  expect(screen.queryByText('UNESCO - Project Proposal Generator')).not.toBeInTheDocument();
+
+  fireEvent.change(dropdown, { target: { value: 'standard' } });
+  expect(screen.getByText('UNESCO - Project Proposal Generator')).toBeInTheDocument();
+});
+
+test('Open Learning generator produces its own proposal code and hardcoded sections', () => {
+  render(<App />);
+  fireEvent.change(screen.getByLabelText('Project type:'), { target: { value: 'openLearning' } });
+
+  fireEvent.change(screen.getByPlaceholderText("ex. Addressing Students' Learning Gaps in Asia Pacific"), { target: { value: 'MOOC Access' } });
+  fireEvent.change(screen.getByPlaceholderText('ex. 042'), { target: { value: '042' } });
+  fireEvent.change(screen.getByPlaceholderText('ex. Section for Freedom of Expression and Safety of Journalists'), { target: { value: 'Test Section' } });
+  const dates = document.querySelectorAll('input[type="date"]');
+  fireEvent.change(dates[0], { target: { value: '2026-01-01' } });
+  fireEvent.change(dates[1], { target: { value: '2026-12-31' } });
+  fireEvent.change(screen.getByPlaceholderText('ex. Aguiar, Nina'), { target: { value: 'Doe, Jane' } });
+  fireEvent.change(screen.getByPlaceholderText('ex. n.aguiar@unesco.org'), { target: { value: 'j.doe@unesco.org' } });
+  fireEvent.change(screen.getByPlaceholderText('2500'), { target: { value: '2500' } });
+
+  const button = screen.getByRole('button', { name: /generate project agreement/i });
+  expect(button).toBeEnabled();
+  fireEvent.click(button);
+
+  const year = new Date().getFullYear();
+  expect(screen.getAllByText(`DBS/OLP/${year}/042`).length).toBeGreaterThan(0);
+  expect(screen.getByText('Total Annual Access Fee')).toBeInTheDocument();
+  expect(screen.getByText(/annual platform access fee for the UNESCO OpenLearning platform/)).toBeInTheDocument();
+});
